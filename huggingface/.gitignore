@@ -1,0 +1,12 @@
+# Downloads and generated files
+dataset/raw/
+dataset/data/
+model/weights/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local Python environment to run the notebooks
+pyproject.toml
+uv.lock
