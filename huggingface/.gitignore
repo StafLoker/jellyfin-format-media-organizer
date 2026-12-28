@@ -2,6 +2,7 @@
 dataset/raw/
 dataset/data/
 model/weights/
+model/out/
 .venv/
 
 # Jupyter
