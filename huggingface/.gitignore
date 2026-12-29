@@ -1,8 +1,8 @@
 # Downloads and generated files
 dataset/raw/
 dataset/data/
-model/weights/
-model/out/
+detector/weights/
+detector/out/
 converter/weights/
 converter/out/
 .venv/
