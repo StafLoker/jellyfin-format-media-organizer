@@ -20,6 +20,7 @@ const (
 	maxAgeDays = 30
 )
 
+// handler writes each record as "time | LEVEL | message | key=value".
 type handler struct {
 	out    io.Writer
 	level  slog.Level
@@ -28,6 +29,8 @@ type handler struct {
 	mu     *sync.Mutex
 }
 
+// Init logs to the console and to the log file, each from its own level. A file that cannot be
+// written is reported and left out.
 func Init(console io.Writer, consoleLevel, fileLevel slog.Level) {
 	handlers := []slog.Handler{&handler{out: console, level: consoleLevel, mu: &sync.Mutex{}}}
 
@@ -43,6 +46,9 @@ func Init(console io.Writer, consoleLevel, fileLevel slog.Level) {
 		handlers = append(handlers, &handler{out: file, level: fileLevel, mu: &sync.Mutex{}})
 	}
 	slog.SetDefault(slog.New(slog.NewMultiHandler(handlers...)))
+	if err != nil {
+		slog.Warn("cannot write the log file", "path", logFile, "error", err)
+	}
 }
 
 func (h *handler) Enabled(_ context.Context, level slog.Level) bool {
