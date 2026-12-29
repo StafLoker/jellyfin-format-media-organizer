@@ -1,16 +1,17 @@
-.PHONY: lint lint-fix format format-check test test-ci
+.PHONY: lint lint-fix format format-check test
 
 lint:
-	uv run ruff check src/ tests/
+	go vet ./...
+	golangci-lint run
 
 lint-fix:
-	uv run ruff check src/ tests/ --fix
+	golangci-lint run --fix
 
 format:
-	uv run ruff format src/ tests/
+	gofmt -w .
 
 format-check:
-	uv run ruff format src/ tests/ --check
+	@test -z "$$(gofmt -l .)" || { gofmt -l .; exit 1; }
 
 test:
-	uv run pytest
+	go test ./... -race -count=1

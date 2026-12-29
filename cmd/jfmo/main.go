@@ -13,6 +13,7 @@ import (
 	"jfmo/internal/config"
 	"jfmo/internal/downloads"
 	"jfmo/internal/identify"
+	"jfmo/internal/library"
 	"jfmo/internal/logger"
 	"jfmo/internal/metadata"
 	"jfmo/internal/transliteration"
@@ -42,7 +43,7 @@ func main() {
 		fmt.Fprintf(os.Stderr, "jfmo: %v\n", err)
 		os.Exit(exitConfig)
 	}
-	if cmd == "daemon" {
+	if cmd == "watch" {
 		console = os.Stderr
 	}
 	// Load has already validated the level.
@@ -50,20 +51,20 @@ func main() {
 	logger.Init(console, consoleLevel, fileLevel)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	identifier = &identify.Identifier{TMDB: metadata.NewTMDB(ctx, cfg.TMDB.APIKey), Transliteration: &transliteration.Store{}}
-	organizer = downloads.New(cfg, identifier, cmd != "daemon" && dryRun)
+	identifier = &identify.Identifier{TMDB: metadata.NewTMDB(cfg.TMDB.APIKey, cfg.TMDB.MinConfidence, &transliteration.Models{})}
+	organizer = downloads.New(cfg, identifier, cmd != "watch" && dryRun)
 	switch cmd {
-	case "run":
-		err = commands.Run(ctx, organizer)
-	case "daemon":
+	case "import":
+		err = commands.Import(ctx, organizer)
+	case "watch":
 		err = watcher.New(organizer).Watch(ctx)
-	case "format":
-		err = commands.Format(ctx, cfg, identifier, dryRun)
+	case "rename":
+		err = commands.Rename(ctx, library.New(cfg, identifier, dryRun))
 	}
 	stop()
 
 	if err != nil {
-		slog.Error(cmd, "error", err)
+		slog.Error("command failed", "command", cmd, "error", err)
 		fmt.Fprintf(os.Stderr, "jfmo: %v\n", err)
 		code = exitSystem
 	}

@@ -1,10 +1,16 @@
 # Logging
 logging:
-  log_level: INFO  # DEBUG | INFO | WARNING | ERROR
+  file_level: INFO        # log file: DEBUG | INFO | WARNING | ERROR
+  console_level: WARNING  # console of `jfmo watch` (journalctl)
 
-# Daemon mode
-daemon:
+# jfmo watch
+watch:
   interval: 30  # seconds between checks
+
+# How many are processed at once by import, watch and rename
+workers:
+  titles: 4            # downloads, movies or shows at the same time
+  videos_per_title: 4  # videos of one download or show at the same time
 
 # Directories
 directories:
@@ -17,6 +23,7 @@ directories:
 # Naming format
 naming:
   movie:
+    folder: "{title} ({year}) [tmdbid-{tmdb_id}]"  # one per movie; "" for none
     file: "{title} ({year}) [tmdbid-{tmdb_id}] - {quality}"
   tv:
     folder: "{title} ({year}) [tmdbid-{tmdb_id}]"
@@ -26,3 +33,4 @@ naming:
 # TMDB metadata (leave api_key empty to disable)
 tmdb:
   api_key: ""  # get from https://www.themoviedb.org/settings/api
+  min_confidence: 0.5  # 0 to 1: how sure a match must be; 0 accepts any
